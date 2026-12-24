@@ -1,0 +1,11 @@
+/build/
+/target/
+.vs/
+.vscode/
+*.pdb
+*.obj
+*.o
+*.exe
+*.zip
+Thumbs.db
+Desktop.ini

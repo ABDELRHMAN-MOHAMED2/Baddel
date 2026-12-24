@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="بدّل بين لغتين على ويندوز طول ما إنت ضاغط. Hold to switch keyboard layouts on Windows.">
+<title>بدّل · Baddel</title>
+<style>
+:root{--ink:#103b3c;--deep:#0b3334;--mint:#65efbb;--teal:#007767;--paper:#f7f9f6;--muted:#496565;--line:#d9e5df}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:17px/1.65 "Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+html[lang=ar] [lang=en],html[lang=en] [lang=ar]{display:none!important}
+button,a{font:inherit;color:inherit;cursor:pointer}
+a{text-decoration:none}
+bdi{white-space:nowrap}
+details bdi{white-space:normal;overflow-wrap:anywhere}
+button{background:transparent;border:0}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #1595f1;outline-offset:5px}
+.shell{width:min(1110px,88%);margin:auto}
+nav,footer,.logo,.links,.os,.dl,.bar,.keyline,.live,.chord,.actions,.stephead,.badge{display:flex;align-items:center}
+nav,footer,.bar{justify-content:space-between}
+nav{padding:25px 0;border-bottom:1px solid var(--line)}
+.logo{font-weight:750;font-size:27px;gap:11px;line-height:1.3}
+.logo svg{width:42px;height:42px}
+.links{gap:26px;font-size:15px;font-weight:600}
+.lang{padding:6px 18px;border:1px solid #c8dbd3;border-radius:40px;background:white}
+.lang:hover,.links a:hover{color:var(--teal);border-color:var(--teal)}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7%;padding:62px 0 68px}
+.os{font-size:14px;gap:10px;font-weight:600;color:var(--teal)}
+.os svg{width:17px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(39px,4.65vw,65px);line-height:1.28;font-weight:750;margin:16px 0 18px}
+h1 em{font-style:normal;color:var(--teal)}
+html[lang=en] h1{line-height:1.13;letter-spacing:-.049em}
+.lead{color:var(--muted);font-size:19px;line-height:1.85;max-width:465px}
+html[lang=en] .lead{line-height:1.65}
+.actions{gap:18px;flex-wrap:wrap;margin:26px 0 10px}
+.dl{background:#006a5d;color:white;gap:13px;padding:13px 23px;border-radius:13px;font-weight:650;transition:background .2s}
+.dl:hover{background:#005348}
+.dl svg{width:21px}
+.quiet{font-size:14px;color:var(--muted)}
+.demo{border-radius:28px;padding:26px 32px 28px;background:radial-gradient(ellipse at 0 100%,#185f54,transparent 65%),#0c3639;color:white;box-shadow:0 19px 38px #07272816;overflow:hidden}
+.bar{font-size:15px;font-weight:500;color:#d4ebe5}
+.badge{background:#ffffff10;border:1px solid #ffffff20;border-radius:40px;padding:4px 14px;gap:8px;font-size:13px}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint)}
+.keyline{direction:ltr;justify-content:center;gap:8%;padding:42px 0;min-height:202px}
+kbd,.keycap{font-family:"Segoe UI",Arial,sans-serif;line-height:1.1;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:650}
+.keycap{font-size:49px;height:111px;width:112px;background:linear-gradient(145deg,#fff,#e6f1ec);border-radius:20px;color:#0e3b3b;box-shadow:0 7px #91b5ab,0 10px 20px #00201952,inset 0 0 0 3px #fff}
+.arrow{width:39px;color:#8cb7af;flex-shrink:0}
+#result{font-size:78px;font-weight:600;width:1.4em;line-height:1.5;text-align:center;color:var(--mint);display:block}
+.chord{width:100%;min-height:70px;border:1px solid #70e4c588;background:#ffffff0b;justify-content:center;gap:9px;border-radius:15px;touch-action:none;user-select:none;-webkit-user-select:none;transition:background .15s}
+.chord:hover{background:#ffffff17}
+.chord span{display:inline-flex;align-items:center;gap:7px}
+.chord kbd{background:#e8fff9;box-shadow:0 3px #93c6b6;padding:7px 11px;color:var(--ink);font-size:16px}
+.chord b{font-weight:600}
+.demo.active .chord{background:var(--mint);color:var(--deep)}
+.demo.active .chord kbd{box-shadow:none;transform:translateY(2px)}
+.demo.active .badge{background:#60f1be;color:var(--ink)}
+.demo.active .badge:before{background:var(--teal)}
+.caption{text-align:center;font-size:13px;color:#bcd8d4;margin-top:13px}
+.guide{border-top:1px solid var(--line);padding:42px 0 52px}
+h2{font-size:29px;font-weight:700;line-height:1.4}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5%;margin-top:24px}
+.stephead{gap:11px;margin-bottom:9px}
+.stephead i{font-size:15px;font-style:normal;font-weight:700;width:32px;height:32px;border-radius:10px;background:#d9f4e9;display:grid;place-items:center;color:#006e5b;flex:none}
+h3{font-size:19px;line-height:1.4}
+.steps p, details p{font-size:16px;color:var(--muted);line-height:1.85}
+details p{padding:0 0 20px;max-width:850px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-weight:600;gap:15px;padding:16px 0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-weight:400;color:var(--teal);font-size:24px;line-height:1}
+details[open] summary:after{content:"−"}
+.more{border-block-start:1px solid var(--line)}
+footer{padding:28px 0 37px;font-size:14px;color:var(--muted)}
+.hash{font-family:Consolas,monospace;overflow-wrap:anywhere;font-size:14px;display:block}
+@media(max-width:950px){
+.shell{width:90%}.hero{gap:5%}.demo{padding:23px 19px}.keycap{width:84px;height:86px;font-size:41px}.keyline{gap:6%;min-height:165px;padding:30px 0}#result{font-size:62px}.lead{font-size:17px}.chord{font-size:15px}.steps{gap:4%}.steps p{font-size:15px}
+}
+@media(max-width:740px){
+.shell{max-width:520px}.hero,.steps{grid-template-columns:1fr}.hero{padding:35px 0 37px;gap:35px}.steps{gap:26px}.links{gap:12px}.links a{display:none}.guide{padding:31px 0 37px}nav{padding:19px 0}h1{font-size:clamp(36px,9vw,52px);margin-top:13px}.logo{font-size:24px}.logo svg{width:38px;height:38px}.keyline{gap:6%}.chord{font-size:14px}.chord kbd{font-size:14px;padding:6px 8px}.demo{border-radius:22px}.caption{font-size:12px}.actions{gap:12px;margin-top:21px}.dl{font-size:16px;padding:12px 18px}.os,.quiet{font-size:13px}.stephead{margin-bottom:6px}footer{font-size:13px}html[lang=en] .chord{flex-wrap:wrap;padding-block:10px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav>
+ <div class="logo">
+ <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#075952"/><g fill="none" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 23H48L39 14" stroke="#fff"/><path d="M49 41H16L25 50" stroke="#68f4bd"/></g></svg>
+ <span lang="ar">بدّل</span><span lang="en">Baddel</span></div>
+ <div class="links"><a href="#start"><span lang="ar">طريقة الاستخدام</span><span lang="en">How to use</span></a><button class="lang" id="language"><span lang="ar">English</span><span lang="en">العربية</span></button></div>
+</nav>
+<main>
+<section class="hero">
+ <div>
+  <div class="os"><svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M0 0h10v10H0zM12 0h10v10H12zM0 12h10v10H0zM12 12h10v10H12z"/></svg><bdi>Windows 10 / 11 · x64</bdi></div>
+  <h1 lang="ar">بدّل اللغة<br><em>على قدّ الكلمة.</em></h1>
+  <h1 lang="en">Switch languages<br><em>for just a word.</em></h1>
+  <p class="lead" lang="ar">بتكتب بالعربي ومحتاج كلمة إنجليزي؟ خليك ضاغط على <bdi>Ctrl + Alt</bdi> اللي على الشمال واكتبها. أول ما تسيب أي زر، هترجع للعربي. والعكس كمان.</p>
+  <p class="lead" lang="en">Hold left Ctrl and left Alt to type in your other language. Release either key and your original keyboard layout returns.</p>
+  <div class="actions">
+   <a class="dl" href="./Baddel.exe" download="Baddel.exe">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+    <span lang="ar">تحميل بدّل لويندوز</span><span lang="en">Download for Windows</span>
+   </a>
+   <span class="quiet" dir="ltr">v2.1 &nbsp;·&nbsp; __SIZE__ KiB</span>
+  </div>
+  <p class="quiet" lang="ar">ملف واحد من غير تثبيت. لو الإصدار القديم شغّال، اختار «خروج» من جنب الساعة الأول.</p>
+  <p class="quiet" lang="en">No installer. Quit any earlier version from the tray first.</p>
+ </div>
+ <div class="demo" id="demo">
+   <div class="bar"><span lang="ar">نفس الزر، لغتين</span><span lang="en">One key, two languages</span><span class="badge" dir="ltr" id="active">English</span></div>
+   <div class="keyline">
+    <div class="keycap">A</div>
+    <svg class="arrow" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h40m-10-10 10 10-10 10"/></svg>
+    <output id="result" aria-live="polite">a</output>
+   </div>
+   <button class="chord" id="hold" aria-pressed="false">
+    <b lang="ar">اضغط هنا باستمرار</b><b lang="en">Press and hold</b>
+    <span dir="ltr"><kbd>Ctrl</kbd> + <kbd>Alt</kbd></span>
+   </button>
+   <p class="caption" lang="ar">تجربة توضيحية داخل الصفحة. لغة جهازك مش هتتغيّر.</p>
+   <p class="caption" lang="en">A simulation. Your keyboard settings stay the same.</p>
+ </div>
+</section>
+<section class="guide" id="start">
+ <h2 lang="ar">ابدأ في ٣ خطوات</h2><h2 lang="en">Get started in three steps</h2>
+ <div class="steps">
+  <div>
+   <div class="stephead"><i>1</i><h3 lang="ar">افتح البرنامج</h3><h3 lang="en">Open the app</h3></div>
+   <p lang="ar">فكّ ضغط الملف وشغّل <bdi>Baddel.exe</bdi>. اختار لغتين من لغات الكيبورد اللي عندك في ويندوز.</p>
+   <p lang="en">Extract the ZIP and open Baddel.exe. Choose two installed keyboard layouts. Click English to change the interface.</p>
+  </div>
+  <div>
+   <div class="stephead"><i>2</i><h3 lang="ar">اختار الاختصار</h3><h3 lang="en">Choose a shortcut</h3></div>
+   <p lang="ar">جرّب <bdi>Ctrl + Alt</bdi> الشمال. لو محتاجه لبرنامج تاني، اختار <bdi>Right Alt</bdi> لوحده أو استخدم <bdi>Caps Lock</bdi> مع أي زر <bdi>Ctrl</bdi> بأي ترتيب. لو ضغطت <bdi>Caps Lock</bdi> لوحده، بيتفعّل لما تسيبه.</p>
+   <p lang="en">Try left Ctrl + left Alt. If you use that shortcut elsewhere, choose Right Alt alone or hold either Ctrl with Caps Lock in either order. A solo Caps Lock tap toggles on release.</p>
+  </div>
+  <div>
+   <div class="stephead"><i>3</i><h3 lang="ar">اكتب بطريقتك</h3><h3 lang="en">Keep typing</h3></div>
+   <p lang="ar">جرّب الاختصار في خانة الكتابة، وبعدها اختار «إخفاء جنب الساعة». من أيقونة السهمين تقدر تغيّر الإعدادات أو توقف البرنامج.</p>
+   <p lang="en">Test it in the typing box, then choose Hide to tray. Click the arrows near the clock to reopen Baddel, pause it or quit.</p>
+  </div>
+ </div>
+</section>
+<section class="more">
+ <details>
+  <summary><span lang="ar">هل بدّل بيسجّل اللي بكتبه؟</span><span lang="en">Does Baddel record what I type?</span></summary>
+  <p lang="ar">لأ. بيستخدم إشعارات الكيبورد من ويندوز عشان يعرف ضغط وإفلات أزرار الاختصار. مفيش سجل للكتابة أو اتصال بالإنترنت. الإعدادات المحفوظة على جهازك هي لغة الواجهة والاختصار واللغتين بس. خانة التجربة بتتمسح لما تخفي النافذة.</p>
+  <p lang="en">No. Baddel monitors keyboard events locally to detect the shortcut and its release. It keeps no typing history and makes no network requests. Only your interface language, shortcut and two layouts are saved. Hiding the window clears the practice field.</p>
+ </details>
+ <details>
+  <summary><span lang="ar">إيه اللي يحصل لو عندي أكتر من لغتين؟</span><span lang="en">What if I have more than two layouts?</span></summary>
+  <p lang="ar">بدّل بيشتغل في الاتجاهين بين اللغتين اللي اخترتهم. لو بدأت بلغة تالتة، هتكتب مؤقتًا بأول لغة في القائمة الشمال، وترجع للغة التالتة لما تسيب. لو عندك لغة واحدة، ضيف كيبورد تاني من إعدادات ويندوز وافتح بدّل تاني.</p>
+  <p lang="en">The two selected layouts switch both ways. Starting from a third layout temporarily selects the first box on the left. Releasing the keys restores your third layout. If you have only one layout, add another in Windows Settings and reopen the app.</p>
+ </details>
+ <details>
+  <summary><span lang="ar">إيه اللي ممكن يعطّل الاختصار؟</span><span lang="en">Where might it not work?</span></summary>
+  <p lang="ar">الاختصار المختار بيحل محل وظيفته المعتادة طول ما بدّل شغّال. لو محتاج <bdi>AltGr</bdi> بلاش تختار <bdi>Right Alt</bdi>. بعض الألعاب والبرامج اللي بتشتغل بصلاحيات مسؤول ممكن ما تستقبلش التبديل. جرّبه في المفكرة الأول. النسخة مخصّصة لويندوز 10 و11 بمعمارية <bdi>x64</bdi>، ومكتوبة بلغة <bdi>Rust</bdi>.</p>
+  <p lang="en">The selected shortcut replaces its usual function while enabled. Avoid Right Alt if you rely on AltGr. Some games, elevated programs and apps with custom input handling may ignore switching. Try Notepad first. Built in Rust for 64-bit Windows 10 or 11 on x64 processors.</p>
+ </details>
+ <details>
+  <summary><span lang="ar">معلومات الإصدار وإزالة البرنامج</span><span lang="en">Release information and removal</span></summary>
+  <p lang="ar">النسخة دي من غير توقيع رقمي، فممكن يظهر تحذير ناشر غير معروف. شغّلها بس من مصدر بتثق فيه. البرنامج ما بيبدأش تلقائيًا مع ويندوز. عشان تشيله، اختار «خروج» واحذف ملف التشغيل. لو عايز تمسح الإعدادات كمان، احذف <bdi>%LOCALAPPDATA%\Baddel\preferences.txt</bdi>.</p>
+  <p lang="en">This release is unsigned, so Windows may show an unknown-publisher warning. Only run files from a source you trust. Baddel does not start automatically. To remove it, choose Quit, delete the executable and optionally remove <bdi>%LOCALAPPDATA%\Baddel\preferences.txt</bdi>.</p>
+  <p><bdi>SHA-256 · Baddel.exe</bdi><code class="hash" dir="ltr">__HASH__</code></p>
+ </details>
+</section>
+</main>
+<footer><b>Baddel · بدّل</b><span dir="ltr">Windows &nbsp; / &nbsp; v2.1</span></footer>
+</div>
+<script>
+const el=id=>document.getElementById(id), hold=el('hold');
+function setHeld(on){
+ el('demo').classList.toggle('active',on);
+ hold.setAttribute('aria-pressed',String(on));
+ el('active').textContent=on?'العربية':'English';
+ el('result').textContent=on?'ش':'a';
+}
+hold.addEventListener('pointerdown',e=>{if(e.button!==0)return;hold.setPointerCapture(e.pointerId);setHeld(true)});
+for(const name of ['pointerup','pointercancel','lostpointercapture','blur'])hold.addEventListener(name,()=>setHeld(false));
+hold.addEventListener('contextmenu',e=>e.preventDefault());
+for(const name of ['keydown','keyup'])hold.addEventListener(name,e=>{
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();setHeld(name==='keydown')}
+});
+window.addEventListener('blur',()=>setHeld(false));
+document.addEventListener('visibilitychange',()=>setHeld(false));
+el('language').onclick=()=>{
+ let root=document.documentElement,english=root.lang==='ar';
+ root.lang=english?'en':'ar';root.dir=english?'ltr':'rtl';
+};
+</script>
+</body>
+</html>
+
+
