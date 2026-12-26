@@ -1,5 +1,8 @@
 use crate::keyboard;
-use crate::{win::*, App, EDIT, FIRST, HIDE, LOCALE, MODE_A, MODE_B, MODE_C, PAUSE, QUIT, SECOND};
+use crate::{
+    win::*, App, Entry, EDIT, FIRST, HEIGHT, HIDE, LOCALE, MODE_A, MODE_B, MODE_C, PAUSE, QUIT,
+    SECOND, STARTUP,
+};
 const INK: u32 = 0x112f35;
 const BG: u32 = 0xf7f9fa;
 const WHITE: u32 = 0xffffff;
@@ -117,7 +120,7 @@ pub fn paint(app: &App, dc: H) {
     let on = app.enabled.get();
     let held = keyboard::is_held();
     let side = |x: i32, w: i32| if ar { 492 - x - w } else { x };
-    c.fill(c.rect(0, 0, 492, 612), BG);
+    c.fill(c.rect(0, 0, 492, HEIGHT), BG);
     let logo = app.image(1, 42);
     unsafe {
         DrawIconEx(
@@ -311,7 +314,7 @@ pub fn paint(app: &App, dc: H) {
         WHITE,
         if active { 0x148777 } else { 0xcddadc },
     );
-    c.fill(c.rect(24, 530, 444, 1), 0xdde6e8);
+    c.fill(c.rect(24, 584, 444, 1), 0xdde6e8);
 }
 
 pub fn button(app: &App, di: &DrawItem) {
@@ -324,6 +327,47 @@ pub fn button(app: &App, di: &DrawItem) {
     let is_mode = (MODE_A..=MODE_C).contains(&id);
     let sel = is_mode && id - MODE_A == cfg.mode as i32;
     c.fill(r, if is_mode { SEG } else { BG });
+    if id == STARTUP {
+        let ar = cfg.arabic;
+        let align = if ar { RIGHT | RTL } else { LEFT };
+        let on = app.startup.get() == Entry::ThisCopy;
+        let x = if ar { 0 } else { 400 };
+        let tx = if ar { 55 } else { 0 };
+        let note = match app.startup.get() {
+            Entry::OtherCopy => cfg.l(
+                "فعّل عشان تستخدم النسخة دي بدل القديمة.",
+                "Turn on to use this copy instead of the old one.",
+            ),
+            Entry::Unavailable => cfg.l(
+                "راجع تطبيقات بدء التشغيل في ويندوز.",
+                "Check Startup Apps in Windows Settings.",
+            ),
+            _ => cfg.l(
+                "يبدأ جنب الساعة عند تسجيل الدخول.",
+                "Start in the tray when you sign in.",
+            ),
+        };
+        c.text(
+            c.rect(tx, 1, 389, 23),
+            &app.caption(id),
+            15,
+            600,
+            INK,
+            align,
+        );
+        c.text(c.rect(tx, 24, 389, 21), note, 13, 400, 0x526c72, align);
+        let track = if on { 0x087562 } else { 0x778d92 };
+        if focus || pressed {
+            c.round(c.rect(x, 7, 44, 32), 16, BG, 0x0b8273);
+        }
+        c.block(c.rect(x + 3, 12, 38, 22), 11, track);
+        c.block(
+            c.rect(x + if on ^ ar { 22 } else { 6 }, 15, 16, 16),
+            8,
+            WHITE,
+        );
+        return;
+    }
     let (mut bg, mut border, fg) = match id {
         MODE_A | MODE_B | MODE_C if sel => (WHITE, 0x078475, 0x006557),
         MODE_A | MODE_B | MODE_C => (SEG, SEG, 0x415d63),
@@ -371,21 +415,22 @@ pub fn control_rect(app: &App, id: i32) -> Rect {
         FIRST => app.rect(24, 355, 202, 44),
         SECOND => app.rect(266, 355, 202, 44),
         EDIT => app.rect(37, 466, 418, 28),
+        STARTUP => app.rect(24, 523, 444, 47),
         HIDE => {
             if ar {
-                app.rect(335, 548, 133, 42)
+                app.rect(335, 602, 133, 42)
             } else {
-                app.rect(25, 548, 109, 42)
+                app.rect(25, 602, 109, 42)
             }
         }
         PAUSE => {
             if ar {
-                app.rect(220, 548, 105, 42)
+                app.rect(220, 602, 105, 42)
             } else {
-                app.rect(144, 548, if app.enabled.get() { 70 } else { 86 }, 42)
+                app.rect(144, 602, if app.enabled.get() { 70 } else { 86 }, 42)
             }
         }
-        QUIT => app.rect(if ar { 24 } else { 412 }, 548, 56, 42),
+        QUIT => app.rect(if ar { 24 } else { 412 }, 602, 56, 42),
         _ => Rect::default(),
     }
 }

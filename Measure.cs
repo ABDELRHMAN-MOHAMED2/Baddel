@@ -81,11 +81,12 @@ class Measure {
         Require((lang==9 && (actual=='a'||actual=='A')) || (lang==1 && actual=='ش'),"Wrong output "+(int)actual);
         Console.WriteLine("A -> U+"+((int)actual).ToString("X4"));
     }
-    static void Run(string file,bool probe,bool pictures){
+    static void Run(string file,bool probe,bool pictures,bool atSignIn=false){
         label=probe?"hold-probe":"release";
         var start=new ProcessStartInfo(Path.GetFullPath(file)){UseShellExecute=false,WorkingDirectory=folder};
         string settingsRoot=Path.Combine(folder,"test-"+Guid.NewGuid().ToString("N"));
         start.EnvironmentVariables["LOCALAPPDATA"]=settingsRoot;
+        if(atSignIn)start.Arguments="--startup";
         process=Process.Start(start);win=IntPtr.Zero;
         try{
             Until(()=>{
@@ -95,12 +96,32 @@ class Measure {
                 int pid;thread=GetWindowThreadProcessId(candidate,out pid);
                 if(pid!=process.Id)return false;
                 win=candidate;
-                return IsWindowVisible(win);
+                return atSignIn ? GetDlgItem(win,20)!=IntPtr.Zero : IsWindowVisible(win);
             },"Baddel did not open");
             edit=GetDlgItem(win,16);
             Require(edit!=IntPtr.Zero,"missing test box");
             Thread.Sleep(450);
             Require(Read(GetDlgItem(win,18))=="إيقاف مؤقت","hook not running: "+Read(GetDlgItem(win,18)));
+            Require(Read(GetDlgItem(win,20)).StartsWith("تشغيل مع ويندوز"),"Arabic startup switch");
+            if(atSignIn){
+                Require(!IsWindowVisible(win),"unexpected settings at sign-in");
+                Sample("startup-tray",20,100);
+                using(var duplicate=Process.Start(start)){
+                    Require(duplicate.WaitForExit(5000)&&duplicate.ExitCode==0,"duplicate startup process");
+                }
+                Msg(win,0);
+                Require(!IsWindowVisible(win),"duplicate startup raised the window");
+                start.Arguments="";
+                using(var manual=Process.Start(start)){
+                    Require(manual.WaitForExit(5000)&&manual.ExitCode==0,"manual second launch");
+                }
+                Until(()=>IsWindowVisible(win),"manual launch did not reopen settings");
+                Click(10);
+                Require(Read(GetDlgItem(win,20)).StartsWith("Start with Windows"),"English startup switch");
+                Require(Read(GetDlgItem(win,18))=="Pause","shortcut inactive after sign-in");
+                Console.WriteLine("PASS sign-in, duplicate suppression, manual reopen and both languages");
+                return;
+            }
             if(pictures){
                 Capture("Rust-AR");
                 Click(12);Thread.Sleep(150);Capture("Rust-Caps-AR");
@@ -213,6 +234,7 @@ class Measure {
         try{
             if(args.Length>0 && args[0]=="images")Run(@"build\Baddel.exe",false,true);
             else {
+                Run(@"build\Baddel.exe",false,false,true);
                 Run(@"build\Baddel.exe",false,false);
                 Run(@"build\Probe.exe",true,false);
                 File.WriteAllLines(Path.Combine(folder,"memory.csv"),rows.ToArray());

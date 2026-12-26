@@ -1,4 +1,4 @@
-# بدّل · Baddel 2.1 for Windows x64
+# بدّل · Baddel 2.2 for Windows x64
 
 ## تشغيل البرنامج
 
@@ -20,8 +20,15 @@ The app is Rust with native Windows controls and GDI. The release executable use
 - src/main.rs handles the tray, single-instance logic, commands and event-driven Windows message loop. Closing or minimizing the window hides it. Quit removes the hook.
 - src/keyboard.rs handles only the active combination. It changes the input layout of the focused thread and restores the saved layout on release. A short timer follows focus only during a hold. If the original language was outside the selected pair, the first selected layout is temporary.
 - src/draw.rs draws the right-to-left and left-to-right views with Windows GDI. The test field is a native edit control.
-- src/settings.rs reads the original four-line preferences file in %LOCALAPPDATA%\Baddel\preferences.txt. Only interface language, mode and two layout IDs are persisted. The app does not save the practice text, make network requests or enable automatic startup.
+- src/settings.rs reads the original four-line preferences file in %LOCALAPPDATA%\Baddel\preferences.txt. The app does not save practice text or make network requests.
+- src/startup.rs manages only the Baddel value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. Enabling it registers the quoted executable path followed by `--startup`. The switch shows whether this copy is registered. Windows can separately disable the entry. The app never changes that Windows approval state.
 - src/win.rs contains the x64 Windows API bindings and compile-time size checks.
+
+## Startup checks
+
+The normal launch shows the window. Run `Baddel.exe --startup` after quitting Baddel to test a tray launch without changing registration. A duplicate startup launch leaves the running window alone. Opening the app normally again brings it to the foreground.
+
+For scripted setup, `--enable-startup` and `--disable-startup` change registration for the current user and exit with 0 on success or 1 on failure. Neither switch starts the keyboard utility. Use the exact copy you intend to run. A different registered Baddel path is replaced only on explicit enable. The disable command removes only the current copy's entry.
 
 ## Test methodology
 
@@ -29,5 +36,5 @@ The separate C# measurement controller is a development tool, outside the Rust a
 
 Use an isolated desktop named BaddelTest- followed by a unique suffix, with US English and Egyptian Arabic (101) installed. The measurement controller refuses to run on the ordinary interactive desktop. Run Measure.ps1 on that test desktop after Build.ps1 -Verify. It produces build/memory.csv and screenshots, using independent sample settings. It requires the .NET Framework C# compiler for the controller only. The report includes resident private bytes, full working set and private commit. The three figures overlap and must not be added together.
 
-Manual checks should cover both press and release orders, a fast re-press, Caps Lock alone, Right Alt, pause while held, changing focus, quitting and restarting, and applications that already use Ctrl + Alt. Check non-US layouts separately.
+The controller checks hidden startup, duplicate suppression and manual reopening without changing Startup Apps. Manual checks should also cover enabling and disabling from the window and tray, signing in to Windows, both shortcut press and release orders, a fast re-press, Caps Lock alone, Right Alt, pause while held, changing focus, quitting and restarting, and applications that already use Ctrl + Alt. Check non-US layouts separately.
 

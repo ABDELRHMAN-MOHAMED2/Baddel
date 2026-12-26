@@ -2,8 +2,10 @@
 mod draw;
 mod keyboard;
 mod settings;
+mod startup;
 mod win;
 use settings::Config;
+use startup::Entry;
 use std::cell::{Cell, OnceCell};
 use std::mem::size_of;
 use std::ptr::null;
@@ -19,6 +21,8 @@ const EDIT: i32 = 16;
 const HIDE: i32 = 17;
 const PAUSE: i32 = 18;
 const QUIT: i32 = 19;
+const STARTUP: i32 = 20;
+const HEIGHT: i32 = 666;
 const TRAY: u32 = 0x8002;
 const OPEN: u32 = 0x8003;
 const HIDE_NOW: u32 = 0x8004;
@@ -73,6 +77,7 @@ struct App {
     tip: Cell<bool>,
     warned: Cell<bool>,
     tray_ok: Cell<bool>,
+    startup: Cell<Entry>,
 }
 impl App {
     fn s(&self, x: i32) -> i32 {
@@ -108,6 +113,7 @@ impl App {
                 "Type a letter, then hold the shortcut and type it again.",
             ),
             HIDE => cfg.l("إخفاء جنب الساعة", "Hide to tray"),
+            STARTUP => cfg.l("تشغيل مع ويندوز", "Start with Windows"),
             PAUSE => {
                 if self.enabled.get() {
                     cfg.l("إيقاف مؤقت", "Pause")
@@ -124,7 +130,7 @@ impl App {
     }
     fn create_controls(&self) -> bool {
         unsafe {
-            for id in LOCALE..=QUIT {
+            for id in (LOCALE..=EDIT).chain([STARTUP, HIDE, PAUSE, QUIT]) {
                 let edit = id == EDIT;
                 let class = wide(if edit { "Edit" } else { "Button" });
                 let style = 0x50010000 | if edit { 0x80 } else { 0x0b };
@@ -157,7 +163,7 @@ impl App {
     fn refresh(&self) {
         let c = self.cfg.get();
         unsafe {
-            for id in LOCALE..=QUIT {
+            for id in LOCALE..=STARTUP {
                 let h = self.child(id);
                 if h == 0 {
                     continue;
@@ -167,7 +173,11 @@ impl App {
                     SetWindowLongPtrW(h, -20, if c.arabic { 0x3000 } else { 0 });
                     SendMessageW(h, 0x1501, 1, text.as_ptr() as H);
                 } else {
-                    SetWindowTextW(h, text.as_ptr());
+                    if id == STARTUP {
+                        self.refresh_startup();
+                    } else {
+                        SetWindowTextW(h, text.as_ptr());
+                    }
                     if id == FIRST || id == SECOND {
                         EnableWindow(h, c.pair.valid() as i32);
                     }
@@ -178,6 +188,33 @@ impl App {
             }
             invalidate(self.window);
         }
+    }
+    fn refresh_startup(&self) {
+        let state = startup::state();
+        self.startup.set(state);
+        let cfg = self.cfg.get();
+        let status = match state {
+            Entry::ThisCopy => cfg.l("مفعّل", "On"),
+            Entry::Off => cfg.l("غير مفعّل", "Off"),
+            Entry::OtherCopy => cfg.l("نسخة تانية", "Another copy"),
+            Entry::Unavailable => cfg.l("غير متاح", "Unavailable"),
+        };
+        let label = format!("{} · {}", self.caption(STARTUP), status);
+        let button = self.child(STARTUP);
+        unsafe {
+            SetWindowTextW(button, wide(&label).as_ptr());
+        }
+        invalidate(button);
+    }
+    fn toggle_startup(&self) {
+        let enable = startup::state() != Entry::ThisCopy;
+        if !startup::set(enable) {
+            alert(self.window, self.cfg.get().l(
+                "تعذّر تغيير بدء التشغيل. اتأكد إن الملف في مسار قصير وراجع تطبيقات بدء التشغيل في إعدادات ويندوز.",
+                "Could not change startup. Check the file path length and Windows Startup Apps settings.",
+            ));
+        }
+        self.refresh_startup();
     }
     fn configure(&self) {
         let mut cfg = self.cfg.get();
@@ -267,9 +304,11 @@ impl App {
     }
     fn popup(&self) {
         let c = self.cfg.get();
+        self.refresh_startup();
         let list = [
             (1, c.l("فتح بدّل", "Open Baddel").into()),
             (2, self.caption(PAUSE)),
+            (4, self.caption(STARTUP)),
             (0, String::new()),
             (3, self.caption(QUIT)),
         ];
@@ -277,10 +316,16 @@ impl App {
         unsafe {
             GetCursorPos(&mut p);
         }
-        match app_menu(self.window, p.x, p.y, &list, 0, c.arabic) {
+        let checked = if self.startup.get() == Entry::ThisCopy {
+            4
+        } else {
+            0
+        };
+        match app_menu(self.window, p.x, p.y, &list, checked, c.arabic) {
             1 => self.open(),
             2 => self.command(PAUSE),
             3 => self.command(QUIT),
+            4 => self.command(STARTUP),
             _ => {}
         }
     }
@@ -323,6 +368,10 @@ impl App {
                 self.save();
             }
             FIRST | SECOND => self.choose_layout(id),
+            STARTUP => {
+                self.toggle_startup();
+                return;
+            }
             HIDE => {
                 self.hide();
                 return;
@@ -399,6 +448,7 @@ impl App {
                     PostMessageW(w, HIDE_NOW, 0, 0);
                 }
                 0x0006 if wp & 0xffff != 0 => {
+                    self.refresh_startup();
                     let mut cfg = self.cfg.get();
                     cfg.pair.check(&keyboard::layouts());
                     if cfg.pair.0 != self.cfg.get().pair.0 || cfg.pair.1 != self.cfg.get().pair.1 {
@@ -501,7 +551,7 @@ unsafe extern "system" fn window_proc(w: H, m: u32, wp: usize, lp: H) -> H {
     action.unwrap_or_else(|| DefWindowProcW(w, m, wp, lp))
 }
 
-unsafe fn run() {
+unsafe fn run(at_sign_in: bool) {
     let desktop = desktop_name();
     #[cfg(probe)]
     if !desktop.starts_with("CodexSandboxDesktop-") && !desktop.starts_with("BaddelTest-") {
@@ -516,6 +566,14 @@ unsafe fn run() {
     let event = CreateEventW(0, 0, 0, wide(&instance_name).as_ptr());
     let existing = GetLastError() == 183;
     if existing || event == 0 {
+        // A delayed Windows startup launch must not open a second window or
+        // bring the user's already-running tray copy to the foreground.
+        if at_sign_in {
+            if event != 0 {
+                CloseHandle(event);
+            }
+            return;
+        }
         let other = FindWindowW(class.as_ptr(), null());
         if other != 0 {
             PostMessageW(other, OPEN, 0, 0);
@@ -535,11 +593,11 @@ unsafe fn run() {
     let mut frame = Rect::default();
     AdjustWindowRectEx(&mut frame, STYLE, 0, 0);
     let dpi = (GetDpiForSystem() as i32)
-        .min((area.height() - frame.height() - 8) * 96 / 612)
+        .min((area.height() - frame.height() - 8) * 96 / HEIGHT)
         .min((area.width() - frame.width() - 8) * 96 / 492)
         .max(68);
     let width = (492 * dpi + 48) / 96 + frame.width();
-    let height = (612 * dpi + 48) / 96 + frame.height();
+    let height = (HEIGHT * dpi + 48) / 96 + frame.height();
     let cls = WndClass {
         style: 0,
         proc: window_proc,
@@ -585,9 +643,10 @@ unsafe fn run() {
             edit_font: draw::font((18 * dpi + 48) / 96, 400),
             cue_font: draw::font((14 * dpi + 48) / 96, 400),
             taskbar_created: RegisterWindowMessageW(wide("TaskbarCreated").as_ptr()),
-            tip: Cell::new(false),
+            tip: Cell::new(at_sign_in),
             warned: Cell::new(false),
             tray_ok: Cell::new(false),
+            startup: Cell::new(Entry::Off),
         });
         if !app.create_controls() {
             alert(w, "تعذّر تحميل الواجهة.\nCould not load controls.");
@@ -595,7 +654,9 @@ unsafe fn run() {
             return;
         }
         app.configure();
-        app.open();
+        if !at_sign_in {
+            app.open();
+        }
     });
     let mut msg = Msg::default();
     while GetMessageW(&mut msg, 0, 0, 0) > 0 {
@@ -621,7 +682,14 @@ unsafe fn run() {
     CloseHandle(event);
 }
 fn main() {
+    let arg = std::env::args_os().nth(1);
+    let arg = arg.as_deref().and_then(|a| a.to_str());
+    #[cfg(not(probe))]
+    if matches!(arg, Some("--enable-startup" | "--disable-startup")) {
+        let ok = startup::set(arg == Some("--enable-startup"));
+        std::process::exit(if ok { 0 } else { 1 });
+    }
     unsafe {
-        run();
+        run(arg == Some("--startup"));
     }
 }

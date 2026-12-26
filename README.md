@@ -8,9 +8,9 @@
 
 **Hold a shortcut to type in your other language.** Release it to return to your original keyboard layout. Baddel is a portable Windows utility written in Rust using Win32.
 
-[**تحميل البرنامج · Download Baddel.exe**](https://github.com/ABDELRHMAN-MOHAMED2/Baddel/releases/download/v2.1/Baddel.exe) · [ZIP + guide](https://github.com/ABDELRHMAN-MOHAMED2/Baddel/releases/download/v2.1/Baddel-Windows-v2.1.zip) · [Release notes & checksums](https://github.com/ABDELRHMAN-MOHAMED2/Baddel/releases/tag/v2.1)
+[**تحميل البرنامج · Download Baddel.exe**](https://github.com/ABDELRHMAN-MOHAMED2/Baddel/releases/download/v2.2/Baddel.exe) · [ZIP + guide](https://github.com/ABDELRHMAN-MOHAMED2/Baddel/releases/download/v2.2/Baddel-Windows-v2.2.zip) · [Release notes & checksums](https://github.com/ABDELRHMAN-MOHAMED2/Baddel/releases/tag/v2.2)
 
-Windows 10 / 11 · x64 · 444 KiB · v2.1
+Windows 10 / 11 · x64 · 454 KiB · v2.2
 
 <p align="center">
   <img src="docs/arabic.png" alt="واجهة بدّل بالعربي مع اختيار Ctrl وCaps Lock" width="47%">
@@ -27,6 +27,12 @@ Windows 10 / 11 · x64 · 444 KiB · v2.1
 4. اقفل النافذة عشان تفضل الأداة شغّالة في الخلفية. من الأيقونة جنب الساعة تقدر توقفها مؤقتًا أو تخرج منها.
 
 ممكن تختار <bdi>Ctrl + Caps Lock</bdi> بالـ <bdi>Ctrl</bdi> اليمين أو الشمال وبأي ترتيب. في الوضع ده، لو ضغطت <bdi>Caps Lock</bdi> لوحده بيتفعّل لما تسيبه. الاختيار التالت هو <bdi>Alt</bdi> اليمين لوحده، فتجنّبه لو بتستخدم <bdi>AltGr</bdi>.
+
+### تشغيل مع ويندوز
+
+حطّ ملف <code>Baddel.exe</code> في مكان ثابت، وبعدها فعّل **تشغيل مع ويندوز** من نافذة بدّل أو من قائمة الأيقونة جنب الساعة. عند تسجيل الدخول هتلاقي الأيقونة جنب الساعة من غير ما تفتح نافذة الإعدادات. لو فتحت الملف بنفسك هتظهر نفس النسخة الشغّالة.
+
+الخيار مقفول افتراضيًا. لو وقفت بدّل من إعدادات ويندوز، رجّع تفعيله من **الإعدادات ← التطبيقات ← بدء التشغيل**. قبل حذف البرنامج اقفل الخيار، ولو نقلت الملف فعّله من مكانه الجديد.
 
 البرنامج مش موقّع رقميًا، فممكن ويندوز يعرض تنبيه. بدّل بيحفظ الإعدادات على جهازك بس. مبيسجّلش اللي بتكتبه ومبيتصلش بالإنترنت.
 
@@ -46,6 +52,12 @@ Windows 10 / 11 · x64 · 444 KiB · v2.1
 | Right Alt | Hold one key. Avoid this mode if you need AltGr. |
 
 If you start from a layout outside the selected pair, Baddel temporarily uses the first layout. Some games, elevated windows and applications that control their own input language may ignore the switch.
+
+## Start with Windows
+
+Keep `Baddel.exe` in a permanent folder, then turn on **Start with Windows** in the window or tray menu. This option is off by default. At sign-in Baddel starts quietly in the system tray. Opening the executable manually brings up the existing window.
+
+The switch registers this copy for your Windows account. If you disabled Baddel separately in **Settings → Apps → Startup**, re-enable it there. Turn off the switch before deleting the app. If you move it, enable the switch from the new location.
 
 ## Privacy and source
 

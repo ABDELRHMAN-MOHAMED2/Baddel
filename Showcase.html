@@ -104,7 +104,7 @@ footer{padding:28px 0 37px;font-size:14px;color:var(--muted)}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
     <span lang="ar">تحميل بدّل لويندوز</span><span lang="en">Download for Windows</span>
    </a>
-   <span class="quiet" dir="ltr">v2.1 &nbsp;·&nbsp; __SIZE__ KiB</span>
+   <span class="quiet" dir="ltr">v2.2 &nbsp;·&nbsp; __SIZE__ KiB</span>
   </div>
   <p class="quiet" lang="ar">ملف واحد من غير تثبيت. لو الإصدار القديم شغّال، اختار «خروج» من جنب الساعة الأول.</p>
   <p class="quiet" lang="en">No installer. Quit any earlier version from the tray first.</p>
@@ -145,10 +145,15 @@ footer{padding:28px 0 37px;font-size:14px;color:var(--muted)}
  </div>
 </section>
 <section class="more">
+ <details open>
+  <summary><span lang="ar">إزاي أشغّل بدّل مع ويندوز؟</span><span lang="en">How do I start Baddel with Windows?</span></summary>
+  <p lang="ar">حطّ <bdi>Baddel.exe</bdi> في مكان ثابت وفعّل «تشغيل مع ويندوز» من البرنامج أو من قائمة الأيقونة جنب الساعة. بدّل هيبدأ في الخلفية مع تسجيل الدخول لحسابك. الخيار مقفول افتراضيًا. لو نقلت الملف، فعّله من المكان الجديد. لو وقفته من إعدادات ويندوز، فعّله كمان من «التطبيقات ← بدء التشغيل».</p>
+  <p lang="en">Keep Baddel.exe in a permanent folder. Enable Start with Windows from the window or tray menu to start in the tray at sign-in. This is off by default. If you move the file, enable it again from its new location. If disabled separately in Windows, re-enable Baddel in Settings → Apps → Startup.</p>
+ </details>
  <details>
   <summary><span lang="ar">هل بدّل بيسجّل اللي بكتبه؟</span><span lang="en">Does Baddel record what I type?</span></summary>
-  <p lang="ar">لأ. بيستخدم إشعارات الكيبورد من ويندوز عشان يعرف ضغط وإفلات أزرار الاختصار. مفيش سجل للكتابة أو اتصال بالإنترنت. الإعدادات المحفوظة على جهازك هي لغة الواجهة والاختصار واللغتين بس. خانة التجربة بتتمسح لما تخفي النافذة.</p>
-  <p lang="en">No. Baddel monitors keyboard events locally to detect the shortcut and its release. It keeps no typing history and makes no network requests. Only your interface language, shortcut and two layouts are saved. Hiding the window clears the practice field.</p>
+  <p lang="ar">لأ. بيستخدم إشعارات الكيبورد من ويندوز عشان يعرف ضغط وإفلات أزرار الاختصار. مفيش سجل للكتابة أو اتصال بالإنترنت. بيحفظ لغة الواجهة والاختصار واللغتين على جهازك، وبيضيف مسار البرنامج لتطبيقات بدء التشغيل لو فعّلت الخيار. خانة التجربة بتتمسح لما تخفي النافذة.</p>
+  <p lang="en">No. Baddel detects the shortcut locally. It keeps no typing history and makes no network requests. It saves the interface language, shortcut and two layouts locally. Enabling startup adds the executable path to Windows Startup Apps. Hiding the window clears the practice field.</p>
  </details>
  <details>
   <summary><span lang="ar">إيه اللي يحصل لو عندي أكتر من لغتين؟</span><span lang="en">What if I have more than two layouts?</span></summary>
@@ -162,13 +167,13 @@ footer{padding:28px 0 37px;font-size:14px;color:var(--muted)}
  </details>
  <details>
   <summary><span lang="ar">معلومات الإصدار وإزالة البرنامج</span><span lang="en">Release information and removal</span></summary>
-  <p lang="ar">النسخة دي من غير توقيع رقمي، فممكن يظهر تحذير ناشر غير معروف. شغّلها بس من مصدر بتثق فيه. البرنامج ما بيبدأش تلقائيًا مع ويندوز. عشان تشيله، اختار «خروج» واحذف ملف التشغيل. لو عايز تمسح الإعدادات كمان، احذف <bdi>%LOCALAPPDATA%\Baddel\preferences.txt</bdi>.</p>
-  <p lang="en">This release is unsigned, so Windows may show an unknown-publisher warning. Only run files from a source you trust. Baddel does not start automatically. To remove it, choose Quit, delete the executable and optionally remove <bdi>%LOCALAPPDATA%\Baddel\preferences.txt</bdi>.</p>
+  <p lang="ar">النسخة دي من غير توقيع رقمي، فممكن يظهر تحذير ناشر غير معروف. شغّلها بس من مصدر بتثق فيه. عشان تشيل البرنامج، اقفل «تشغيل مع ويندوز»، واختار «خروج» واحذف ملف التشغيل. لو عايز تمسح الإعدادات كمان، احذف <bdi>%LOCALAPPDATA%\Baddel\preferences.txt</bdi>.</p>
+  <p lang="en">This release is unsigned, so Windows may show an unknown-publisher warning. Only run files from a source you trust. To remove it, turn off Start with Windows, choose Quit, delete the executable and optionally remove <bdi>%LOCALAPPDATA%\Baddel\preferences.txt</bdi>.</p>
   <p><bdi>SHA-256 · Baddel.exe</bdi><code class="hash" dir="ltr">__HASH__</code></p>
  </details>
 </section>
 </main>
-<footer><b>Baddel · بدّل</b><span dir="ltr">Windows &nbsp; / &nbsp; v2.1</span></footer>
+<footer><b>Baddel · بدّل</b><span dir="ltr">Windows &nbsp; / &nbsp; v2.2</span></footer>
 </div>
 <script>
 const el=id=>document.getElementById(id), hold=el('hold');
